@@ -23,5 +23,8 @@ disc = "disc.app:main"
 [tool.setuptools.packages.find]
 include = ["disc*"]
 
+[tool.setuptools.data-files]
+"share/applications" = ["data/disc.desktop"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
