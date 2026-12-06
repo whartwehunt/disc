@@ -52,7 +52,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.library = library or MusicLibrary(default_database_path())
         self.theme = load_theme(self._settings())
-        self.setWindowTitle("DISC — Your music, your app")
+        self.setWindowTitle("DISC")
         self.resize(960, 600)
 
         central = QWidget()
