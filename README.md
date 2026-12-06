@@ -23,4 +23,25 @@ DISC: Your music, your app.
 
 
 
+
+
+
 PS: There is no account for DISC. And there never will be. All of the data will be stored to your hard DISC (haha, get it) and we wouldn't have any budget for a cloud anyway.
+
+## Run from source
+
+DISC stores its library database locally on your computer. It does not need an account or a cloud service.
+
+Install Python 3.10 or newer, then from the project folder run:
+
+    python -m venv .venv
+    source .venv/bin/activate
+    pip install -e .
+    python -m disc.app
+
+To run the small test suite, install the test extra and run:
+
+    pip install -e ".[test]"
+    pytest
+
+The first milestone scans folders for common audio formats and displays title, artist, album, track number, duration, and format. Some files may not contain every tag. CD ripping is not implemented yet; the project includes a small interface for adding a reader later.
