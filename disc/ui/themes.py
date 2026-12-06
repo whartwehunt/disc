@@ -12,7 +12,6 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFormLayout,
-    QHBoxLayout,
     QLabel,
     QPushButton,
     QVBoxLayout,
@@ -84,7 +83,9 @@ class ThemeSettingsDialog(QDialog):
         self.color_buttons: dict[str, QPushButton] = {}
         for field, label in COLOR_FIELDS:
             button = QPushButton()
-            button.clicked.connect(lambda _checked=False, key=field: self._choose_color(key))
+            button.clicked.connect(
+                lambda _checked=False, key=field: self._choose_color(key)
+            )
             self.color_buttons[field] = button
             form.addRow(label, button)
         layout.addLayout(form)
@@ -106,7 +107,15 @@ class ThemeSettingsDialog(QDialog):
         preset_theme = PRESETS.get(name)
         if preset_theme is not None:
             self.theme = preset_theme
-            self._refresh_color_buttons()
+        elif name == "Custom" and self.theme.name != "Custom":
+            self.theme = Theme(
+                name="Custom",
+                **{
+                    key: getattr(self.theme, key)
+                    for key, _label in COLOR_FIELDS
+                },
+            )
+        self._refresh_color_buttons()
 
     def _choose_color(self, field: str) -> None:
         color = QColorDialog.getColor(
