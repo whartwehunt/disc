@@ -73,7 +73,8 @@ def read_track(path: Path) -> Track | None:
             duration=duration,
             format=path.suffix.removeprefix(".").upper(),
         )
-    except (OSError, ValueError, TypeError):
+    except Exception:
+        # One damaged or unsupported file should not interrupt a folder scan.
         return None
 
 
