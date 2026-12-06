@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QFileDialog,
     QHeaderView,
@@ -21,6 +22,14 @@ from PySide6.QtWidgets import (
 )
 
 from disc.library import MusicLibrary
+from disc.ui.themes import (
+    DEFAULT_THEME,
+    PRESETS,
+    Theme,
+    ThemeSettingsDialog,
+    load_theme,
+    save_theme,
+)
 
 
 def default_database_path() -> Path:
@@ -35,23 +44,36 @@ def format_duration(seconds: float | None) -> str:
     return f"{total // 60}:{total % 60:02d}"
 
 
+def _readable_accent_text(accent: str) -> str:
+    return "#171717" if QColor(accent).lightness() > 145 else "#ffffff"
+
+
 class MainWindow(QMainWindow):
     def __init__(self, library: MusicLibrary | None = None):
         super().__init__()
         self.library = library or MusicLibrary(default_database_path())
+        self.theme = load_theme(self._settings())
         self.setWindowTitle("DISC — Your music, your app")
         self.resize(960, 600)
 
         central = QWidget()
+        central.setObjectName("centralWidget")
         layout = QVBoxLayout(central)
         header = QHBoxLayout()
         title = QLabel("Your library")
         title.setStyleSheet("font-size: 24px; font-weight: 600;")
         self.scan_button = QPushButton("Add music folder…")
         self.scan_button.clicked.connect(self.choose_folder)
+        self.settings_button = QPushButton("⚙")
+        self.settings_button.setObjectName("settingsButton")
+        self.settings_button.setAccessibleName("Settings")
+        self.settings_button.setToolTip("Theme and color settings")
+        self.settings_button.setFixedSize(42, 42)
+        self.settings_button.clicked.connect(self.open_settings)
         header.addWidget(title)
         header.addStretch()
         header.addWidget(self.scan_button)
+        header.addWidget(self.settings_button)
         layout.addLayout(header)
 
         self.status_label = QLabel("Choose a folder to scan your music collection.")
@@ -73,7 +95,62 @@ class MainWindow(QMainWindow):
             )
         layout.addWidget(self.table)
         self.setCentralWidget(central)
+        self.apply_theme()
         self.refresh_tracks()
+
+    @staticmethod
+    def _settings():
+        from PySide6.QtCore import QSettings
+
+        return QSettings()
+
+    def open_settings(self) -> None:
+        dialog = ThemeSettingsDialog(self.theme, self)
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        self.theme = dialog.theme
+        save_theme(self._settings(), self.theme)
+        self.apply_theme()
+
+    def apply_theme(self) -> None:
+        theme = self.theme
+        accent_text = _readable_accent_text(theme.accent)
+        self.setStyleSheet(
+            f"""
+            QWidget {{ color: {theme.text}; }}
+            QMainWindow, QWidget#centralWidget {{
+                background-color: {theme.window};
+            }}
+            QTableWidget {{
+                background-color: {theme.panel};
+                alternate-background-color: {theme.window};
+                gridline-color: {theme.window};
+                selection-background-color: {theme.accent};
+                selection-color: {accent_text};
+                border: 1px solid {theme.window};
+            }}
+            QHeaderView::section {{
+                background-color: {theme.panel};
+                color: {theme.text};
+                padding: 8px;
+                border: 0;
+                border-bottom: 2px solid {theme.accent};
+                font-weight: 600;
+            }}
+            QPushButton {{
+                background-color: {theme.accent};
+                color: {accent_text};
+                border: 0;
+                border-radius: 6px;
+                padding: 9px 14px;
+            }}
+            QPushButton:hover {{ border: 2px solid {theme.text}; }}
+            QPushButton#settingsButton {{
+                font-size: 21px;
+                padding: 0;
+            }}
+            """
+        )
 
     def choose_folder(self) -> None:
         folder = QFileDialog.getExistingDirectory(self, "Choose a music folder")
