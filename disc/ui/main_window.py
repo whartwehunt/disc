@@ -8,6 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFileDialog,
+    QHeaderView,
     QHBoxLayout,
     QLabel,
     QMainWindow,
@@ -19,7 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from disc.library import MusicLibrary, Track
+from disc.library import MusicLibrary
 
 
 def default_database_path() -> Path:
@@ -64,10 +65,12 @@ class MainWindow(QMainWindow):
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setAlternatingRowColors(True)
-        self.table.horizontalHeader().setStretchLastSection(True)
-        self.table.horizontalHeader().setSectionResizeMode(0, self.table.horizontalHeader().ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(1, self.table.horizontalHeader().ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(2, self.table.horizontalHeader().ResizeMode.Stretch)
+        table_header = self.table.horizontalHeader()
+        table_header.setStretchLastSection(True)
+        for column in (0, 1, 2):
+            table_header.setSectionResizeMode(
+                column, QHeaderView.ResizeMode.Stretch
+            )
         layout.addWidget(self.table)
         self.setCentralWidget(central)
         self.refresh_tracks()
@@ -106,10 +109,16 @@ class MainWindow(QMainWindow):
             for column, value in enumerate(values):
                 item = QTableWidgetItem(value)
                 if column in (3, 4):
-                    item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                    item.setTextAlignment(
+                        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+                    )
                 item.setToolTip(track.path if column == 0 else value)
                 self.table.setItem(row, column, item)
         if not tracks:
-            self.status_label.setText("Your library is empty. Choose a folder to scan audio files.")
+            self.status_label.setText(
+                "Your library is empty. Choose a folder to scan audio files."
+            )
         else:
-            self.status_label.setText(f"{len(tracks)} track(s) in your local library.")
+            self.status_label.setText(
+                f"{len(tracks)} track(s) in your local library."
+            )
