@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DISC
+Comment=Your music, your app
+Exec=disc
+TryExec=disc
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+StartupWMClass=DISC
