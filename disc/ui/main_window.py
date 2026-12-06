@@ -8,6 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
+    QDialog,
     QFileDialog,
     QHeaderView,
     QHBoxLayout,
@@ -23,8 +24,6 @@ from PySide6.QtWidgets import (
 
 from disc.library import MusicLibrary
 from disc.ui.themes import (
-    DEFAULT_THEME,
-    PRESETS,
     Theme,
     ThemeSettingsDialog,
     load_theme,
@@ -106,7 +105,7 @@ class MainWindow(QMainWindow):
 
     def open_settings(self) -> None:
         dialog = ThemeSettingsDialog(self.theme, self)
-        if dialog.exec() != dialog.DialogCode.Accepted:
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         self.theme = dialog.theme
         save_theme(self._settings(), self.theme)
