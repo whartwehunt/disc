@@ -45,3 +45,5 @@ To run the small test suite, install the test extra and run:
     pytest
 
 The first milestone scans folders for common audio formats and displays title, artist, album, track number, duration, and format. Some files may not contain every tag. CD ripping is not implemented yet; the project includes a small interface for adding a reader later.
+
+Use the gear button to choose the Warm, Midnight, or Forest preset, or customize the window, panel, text, and accent colors. DISC saves the selected colors locally in your desktop settings.
